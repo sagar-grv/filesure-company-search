@@ -389,8 +389,14 @@ mark {
   .search { margin-top: 18px; padding: 6px 6px 6px 12px; border-radius: 12px; }
   .search input[type="search"] { font-size: 16px; padding: 12px 2px; }
   .search__submit { padding: 11px 14px; font-size: 14.5px; }
-  .search-hint { margin-top: 12px; gap: 6px; }
-  .chip { padding: 6px 11px; font-size: 13px; }
+  .search-hint {
+    margin-top: 12px; gap: 6px; flex-wrap: nowrap;
+    overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .search-hint::-webkit-scrollbar { display: none; }
+  .search-hint__label { flex: none; }
+  .chip { padding: 6px 11px; font-size: 13px; flex: none; }
   .chip__note { display: none; }
 
   .results__inner { padding: 16px 18px 48px; }
@@ -399,7 +405,7 @@ mark {
   .filters { width: 100%; gap: 8px; }
   .field { flex: 1 1 0; min-width: 0; }
   .select select { min-width: 0; width: 100%; padding: 10px 30px 10px 11px; font-size: 14px; }
-  .reset { padding: 8px 2px; }
+  .reset { flex: 0 0 100%; text-align: left; padding: 6px 0 0; }
 
   .card {
     grid-template-columns: minmax(0, 1fr);
