@@ -419,7 +419,8 @@ mark {
   }
   .card__money { font-size: 13.5px; }
   .card__money small { display: inline; margin-right: 4px; }
-  .card__meta { margin-top: 8px; font-size: 13px; }
+  .card__meta { margin-top: 8px; font-size: 13px; gap: 4px 10px; }
+  .card__meta .sep { display: none; }
   .card__same { margin-top: 10px; }
   .panel { padding: 22px 18px; }
   .footer__inner { padding: 20px 18px 30px; }
