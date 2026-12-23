@@ -112,9 +112,7 @@
     nameCounts[c.nameN] = (nameCounts[c.nameN] || 0) + 1;
   });
 
-  var STATES = Array.prototype.slice
-    .call(new Set(DATA.map(function (c) { return c.state; })))
-    .sort();
+  var STATES = Array.from(new Set(DATA.map(function (c) { return c.state; }))).sort();
   var STATUSES = ["Active", "Amalgamated", "Strike Off", "Under Liquidation"];
 
   /* ---------- search ---------- */
