@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company search — FileSure</title>
+<meta name="description" content="Search 600 Indian companies by name, former name or company number. Filter by state and status.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to search</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="./" aria-label="FileSure company search, home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M4 5.5h4.6v4.6H4zM15.4 5.5H20v4.6h-4.6zM4 13.9h4.6v4.6H4z" fill="currentColor"/>
+          <path d="M15.4 13.9H20v4.6h-4.6z" fill="currentColor" opacity=".38"/>
+        </svg>
+      </span>
+      <span class="brand__word">FILESURE</span>
+    </a>
+    <p class="topbar__label">Company search</p>
+    <a class="topbar__link" href="https://www.filesure.in/" target="_blank" rel="noopener">filesure.in</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero__inner">
+      <h1 class="hero__title">Find any company.</h1>
+      <p class="hero__sub">Search 600 companies by name, former name or company number. Spelling doesn’t have to be exact.</p>
+
+      <form class="search" id="search-form" role="search" autocomplete="off">
+        <label class="sr-only" for="q">Company name, former name or company number</label>
+        <span class="search__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.2 4.2"></path>
+          </svg>
+        </span>
+        <input id="q" name="q" type="search" inputmode="search" spellcheck="false"
+               placeholder="Company name, former name or company number"
+               aria-describedby="search-hint" maxlength="200">
+        <button class="search__clear" id="clear-query" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+        <button class="search__submit" type="submit">Search</button>
+      </form>
+      <p class="search-hint" id="search-hint">
+        <span class="search-hint__label">Try</span>
+        <button class="chip" type="button" data-try="Chandika Textiles">Chandika Textiles</button>
+        <button class="chip" type="button" data-try="Everline Foods">Everline Foods <span class="chip__note">former name</span></button>
+        <button class="chip" type="button" data-try="U63241UP2023PTC100000">U63241UP2023PTC100000</button>
+      </p>
+    </div>
+  </section>
+
+  <section class="results" aria-labelledby="results-heading">
+    <div class="results__inner">
+      <div class="toolbar">
+        <h2 class="sr-only" id="results-heading">Search results</h2>
+        <p class="count" id="count" role="status" aria-live="polite">600 companies</p>
+        <div class="filters">
+          <div class="field">
+            <label for="state">State</label>
+            <div class="select">
+              <select id="state" name="state"><option value="">All states</option></select>
+              <svg class="select__caret" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7.5l5 5 5-5"></path></svg>
+            </div>
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <div class="select">
+              <select id="status" name="status"><option value="">All statuses</option></select>
+              <svg class="select__caret" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7.5l5 5 5-5"></path></svg>
+            </div>
+          </div>
+          <button class="reset" id="reset" type="button" hidden>Clear all</button>
+        </div>
+      </div>
+
+      <div id="panel" class="panel" hidden></div>
+      <ol id="list" class="list" aria-label="Companies"></ol>
+      <div class="more" id="more" hidden>
+        <button class="more__btn" id="more-btn" type="button">Show more companies</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p>600 companies, sample data for FileSure’s AI Builder take-home project.</p>
+    <p class="footer__note">Names, former names and numbers as supplied in <span class="mono">companies.csv</span>.</p>
+  </div>
+</footer>
+
+<script src="assets/companies.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
