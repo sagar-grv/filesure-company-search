@@ -52,3 +52,10 @@ No build, no dependencies, no API keys. Deployed on GitHub Pages from `main`.
 ## Data
 
 `companies.csv` is the list FileSure supplied with the project brief: 600 made-up companies with company number, name, former name, state, incorporation date, status and paid-up capital. Nothing in it was edited.
+
+## Known limits
+
+- Company numbers go through the same similarity rule as names. That is what makes a number with a letter O for a zero still land, but it also means a CIN that is not in the list can occasionally match a different company: the floor for a 21-character token allows several edits. An exact-number check before the fuzzy pass would remove that.
+- A long pasted paragraph is ranked by how many meaningful words each company matches; it does not weight rare words above common ones, so a paragraph full of "India" and "Private Limited" can rank a generic name above the intended one. Shorter searches are exact.
+- Legal suffixes ("Private Limited", "LLP") are not stripped before comparison, so "did you mean" suggestions can be conservative on very short queries.
+- The list is the 600 companies supplied; there is no server, so nothing is saved between visits except the URL.
