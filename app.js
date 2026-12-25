@@ -121,11 +121,23 @@
     var total = 0;
     for (var i = 0; i < tokens.length; i++) {
       var t = tokens[i];
-      var s = Math.max(
-        fieldScore(t, c.nameN, compactOf(c.nameN)) * 1.0,
-        fieldScore(t, c.oldN, compactOf(c.oldN)) * 0.9,
-        fieldScore(t, c.numN, c.numN) * 1.0
-      );
+      var s;
+      if (t.length <= 2) {
+        /* One or two letters only ever match the first word of a name, never a
+           company number and never a legal suffix: every number starts with U and
+           carries an L, and every name ends in Limited, so "u" or "l" would
+           otherwise return all 600. */
+        s = Math.max(
+          wordScore(t, c.nameWords[0] || ""),
+          c.oldN ? wordScore(t, c.oldN.split(" ")[0]) * 0.95 : 0
+        );
+      } else {
+        s = Math.max(
+          fieldScore(t, c.nameN, compactOf(c.nameN)) * 1.0,
+          fieldScore(t, c.oldN, compactOf(c.oldN)) * 0.95,
+          fieldScore(t, c.numN, c.numN) * 1.0
+        );
+      }
       if (s <= 0) return null; /* every token has to land somewhere */
       total += s;
     }
