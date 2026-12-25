@@ -155,6 +155,12 @@
     return normalize(query).split(" ").filter(function (t) { return t.length > 0; });
   }
 
+  /* A query made only of punctuation, emoji or spaces searches for nothing, so it
+     is treated as no query at all: the full list, no “600 companies for “---””. */
+  function cleanQuery(value) {
+    return queryTokens(value).length ? String(value).trim() : "";
+  }
+
   var STOP = { the: 1, and: 1, for: 1, with: 1, that: 1, this: 1, from: 1, have: 1, has: 1, was: 1, were: 1,
     are: 1, is: 1, in: 1, on: 1, of: 1, to: 1, a: 1, an: 1, it: 1, its: 1, or: 1, be: 1, been: 1, called: 1,
     used: 1, now: 1, please: 1, help: 1, me: 1, find: 1, looking: 1, company: 1, companies: 1, something: 1,
@@ -226,7 +232,14 @@
 
     if (tokens.length >= 2) {
       var covered = rankCoverage(tokens);
-      if (covered.length) return { hits: covered, mode: "partial", used: tokens };
+      if (covered.length) {
+        /* Keep the companies that match the most of the words, within one word of
+           the best match. A pasted paragraph otherwise lists hundreds of names
+           that share only “india private limited”. */
+        var best = covered[0].matched;
+        covered = covered.filter(function (r) { return r.matched >= best - 1; });
+        return { hits: covered, mode: "partial", used: tokens };
+      }
     }
     return { hits: [], mode: "none", used: tokens };
   }
@@ -363,7 +376,7 @@
       bits.push("<span class=\"count__muted\"> · " + escapeHtml(activeNames.join(" · ")) + "</span>");
     }
     if (tokens.length === 1 && tokens[0].length <= 2) {
-      bits.push("<span class=\"count__muted\"> · names starting with “" + escapeHtml(tokens[0]) + "”</span>");
+      bits.push("<span class=\"count__muted\"> · names or former names starting with “" + escapeHtml(tokens[0]) + "”</span>");
     }
     el.count.innerHTML = bits.join("");
 
@@ -440,6 +453,10 @@
 
     var matchedButHidden = result && result.hits ? result.hits.length : 0;
     var longQuery = view.query.length > 48;
+    /* “Strike Off” and “Gujarat” are filter values, not names: point at the filter. */
+    var qNorm = normalize(view.query);
+    var asStatus = STATUSES.filter(function (s) { return normalize(s) === qNorm; })[0];
+    var asState = STATES.filter(function (s) { return normalize(s) === qNorm; })[0];
     var suggestions = matchedButHidden ? [] : nearest(view.query, 3);
     var html = "";
 
@@ -453,17 +470,24 @@
         (view.status ? " (status: " + escapeHtml(view.status) + ")" : "") + ".</p>";
       html += "<div class=\"panel__actions\"><button class=\"btn btn--primary\" data-act=\"keep-query\">Clear the filters, keep the search</button></div>";
     } else {
-      html += "<p>" + (longQuery
-        ? "That is " + view.query.length + " characters, longer than any name in the list. Try the first few words, or the company number."
-        : "Nothing in the 600 companies matches that. Spelling doesn’t have to be exact, so the name may simply not be here.") + "</p>";
-      html += "<ul class=\"panel__tips\">" +
-        "<li><span class=\"dot\"></span><span>Try fewer words: <code>chandika</code> instead of the full registered name.</span></li>" +
-        "<li><span class=\"dot\"></span><span>Search a former name too, or a company number like <code>U63241UP2023PTC100000</code>.</span></li>" +
-        "<li><span class=\"dot\"></span><span>Check the state and status filters are off.</span></li>" +
-        "</ul>";
+      if (asStatus || asState) {
+        html += "<p>“" + escapeHtml(view.query) + "” is a " + (asStatus ? "status" : "state") +
+          " in this list, not a company name. Use the filter instead.</p>" +
+          "<div class=\"panel__actions\"><button class=\"btn btn--primary\" data-" + (asStatus ? "status" : "state") +
+          "=\"" + escapeHtml(asStatus || asState) + "\">Show " + escapeHtml(asStatus || asState) + " companies</button></div>";
+      } else {
+        html += "<p>" + (longQuery
+          ? "That is " + view.query.length + " characters, longer than any name in the list. Try the first few words, or the company number."
+          : "Nothing in the 600 companies matches that. Spelling doesn’t have to be exact, so the name may simply not be here.") + "</p>";
+        html += "<ul class=\"panel__tips\">" +
+          "<li><span class=\"dot\"></span><span>Try fewer words: <code>chandika</code> instead of the full registered name.</span></li>" +
+          "<li><span class=\"dot\"></span><span>Search a former name too, or a company number like <code>U63241UP2023PTC100000</code>.</span></li>" +
+          "<li><span class=\"dot\"></span><span>Check the state and status filters are off.</span></li>" +
+          "</ul>";
+      }
     }
 
-    if (suggestions.length) {
+    if (suggestions.length && !asStatus && !asState) {
       html += "<div class=\"suggest\"><p class=\"suggest__label\">Did you mean</p><div class=\"suggest__list\">" +
         suggestions.map(function (c) {
           return "<button class=\"suggest__item\" data-suggest=\"" + escapeHtml(c.name) + "\">" +
@@ -499,7 +523,7 @@
 
   function readUrl() {
     var p = new URLSearchParams(location.search);
-    view.query = p.get("q") || "";
+    view.query = cleanQuery(p.get("q") || "");
     view.state = p.get("state") || "";
     view.status = p.get("status") || "";
     el.q.value = view.query;
@@ -508,7 +532,7 @@
   }
 
   function setQuery(value, opts) {
-    view.query = value;
+    view.query = cleanQuery(value);
     el.q.value = value;
     view.shown = PAGE;
     syncUrl();
@@ -524,7 +548,7 @@
     var v = el.q.value;
     el.clear.hidden = !v;
     debounceTimer = setTimeout(function () {
-      view.query = v;
+      view.query = cleanQuery(v);
       view.shown = PAGE;
       syncUrl();
       render();
@@ -566,8 +590,18 @@
   });
 
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-suggest],[data-try]");
+    var t = e.target.closest("[data-act],[data-suggest],[data-try],[data-status],[data-state]");
     if (!t) return;
+    if (t.hasAttribute("data-status") || t.hasAttribute("data-state")) {
+      view.query = ""; el.q.value = "";
+      view.state = t.getAttribute("data-state") || "";
+      view.status = t.getAttribute("data-status") || "";
+      el.state.value = view.state; el.status.value = view.status;
+      view.shown = PAGE;
+      syncUrl();
+      render();
+      return;
+    }
     if (t.hasAttribute("data-try")) { setQuery(t.getAttribute("data-try")); return; }
     if (t.hasAttribute("data-suggest")) { setQuery(t.getAttribute("data-suggest")); return; }
     var act = t.getAttribute("data-act");

@@ -4,7 +4,7 @@
   --ink: #192839;
   --body: #4B5058;
   --muted: #6B6E78;
-  --faint: #8A8D96;
+  --faint: #70737C;
   --accent: #A860B9;
   --accent-deep: #864D94;
   --accent-tint: #F6EFF8;
@@ -390,11 +390,8 @@ mark {
   .search input[type="search"] { font-size: 16px; padding: 12px 2px; }
   .search__submit { padding: 11px 14px; font-size: 14.5px; }
   .search-hint {
-    margin-top: 12px; gap: 6px; flex-wrap: nowrap;
-    overflow-x: auto; padding-bottom: 2px;
-    scrollbar-width: none; -ms-overflow-style: none;
+    margin-top: 12px; gap: 6px; flex-wrap: wrap;
   }
-  .search-hint::-webkit-scrollbar { display: none; }
   .search-hint__label { flex: none; }
   .chip { padding: 6px 11px; font-size: 13px; flex: none; }
   .chip__note { display: none; }
